@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习 - 半导体封测工艺学习工坊</title>
+  
+  <meta name="description" content="半导体封测工艺系统学习模式。逐个学习30个核心概念，深入理解工艺原理和实践应用。">
+  <meta name="robots" content="index, follow">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/minimal.css">
+  <style>
+    .learn-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--space-xl) 0;
+    }
+
+    .progress-bar {
+      background: var(--color-bg-secondary);
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: var(--space-lg);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FBBF24, #FCD34D);
+      transition: width 0.3s ease;
+    }
+
+    .learning-content {
+      background: var(--color-bg-secondary);
+      border-radius: 12px;
+      padding: var(--space-xl);
+      margin-bottom: var(--space-lg);
+      border-left: 4px solid #FBBF24;
+    }
+
+    .concept-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .concept-counter {
+      color: #64748B;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .concept-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .concept-category {
+      display: inline-block;
+      background: #FBBF24;
+      color: var(--color-text);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: var(--space-lg);
+    }
+
+    .concept-meaning {
+      background: white;
+      border-left: 3px solid #FCD34D;
+      padding: var(--space-md);
+      margin-bottom: var(--space-lg);
+      border-radius: 4px;
+      font-size: 1.125rem;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-top: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+
+    .description-text {
+      line-height: 1.8;
+      color: #334155;
+      margin-bottom: var(--space-lg);
+    }
+
+    .examples-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .example-item {
+      background: white;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .example-word {
+      font-weight: 600;
+      color: #FBBF24;
+      font-size: 1.125rem;
+      margin-bottom: 4px;
+    }
+
+    .example-meaning {
+      color: #0F172A;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .example-breakdown {
+      color: #64748B;
+      font-size: 0.875rem;
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+
+    .example-explanation {
+      color: #475569;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .navigation-buttons {
+      display: flex;
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+      justify-content: space-between;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: var(--space-md) var(--space-lg);
+      border: 2px solid #E2E8F0;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: #FBBF24;
+      background: #FFF8E7;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-mastered {
+      width: 100%;
+      margin-top: var(--space-lg);
+      padding: var(--space-md);
+    }
+
+    .mastered-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #10B981;
+      font-weight: 600;
+      padding: var(--space-md);
+      background: #F0FDF4;
+      border-radius: 8px;
+      margin-bottom: var(--space-lg);
+    }
+
+    @media (max-width: 768px) {
+      .learning-content {
+        padding: var(--space-lg);
+      }
+
+      .concept-title {
+        font-size: 1.5rem;
+      }
+
+      .navigation-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">🔧 封测工艺</a>
+        <nav>
+          <a href="learn.html" class="active">学习</a>
+          <a href="flashcard.html">闪卡</a>
+          <a href="roots.html">索引</a>
+          <a href="progress.html">进度</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container learn-container">
+      <!-- 进度条 -->
+      <div class="progress-bar">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+
+      <!-- 学习内容 -->
+      <div class="learning-content">
+        <div class="concept-header">
+          <div>
+            <div class="concept-counter" id="conceptCounter"></div>
+            <h1 class="concept-title" id="conceptTitle"></h1>
+          </div>
+        </div>
+
+        <div id="masteredIndicator" class="mastered-status" style="display: none;">
+          ✓ 已掌握此概念
+        </div>
+
+        <div class="concept-category" id="conceptCategory"></div>
+
+        <div class="concept-meaning" id="conceptMeaning"></div>
+
+        <h2 class="section-title">详细解析</h2>
+        <p class="description-text" id="conceptDescription"></p>
+
+        <h2 class="section-title">工程实践案例</h2>
+        <ul class="examples-list" id="examplesList"></ul>
+
+        <!-- 标记为已掌握 -->
+        <button class="btn btn-primary btn-mastered" id="masteredBtn">
+          ✓ 标记为已掌握
+        </button>
+
+        <!-- 导航 -->
+        <div class="navigation-buttons">
+          <button class="nav-btn" id="prevBtn" onclick="goToPrevious()">← 上一个概念</button>
+          <button class="nav-btn" id="nextBtn" onclick="goToNext()">下一个概念 →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>© 2024 企业内训系统 • 半导体封测工艺学习工坊</p>
+    </div>
+  </footer>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    let currentIndex = 0;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // 从 URL 参数或 localStorage 读取当前索引
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('index')) {
+        currentIndex = parseInt(urlParams.get('index'));
+      } else {
+        const saved = sessionStorage.getItem('currentLearnIndex');
+        currentIndex = saved ? parseInt(saved) : 0;
+      }
+
+      renderConcept();
+      setupEventListeners();
+    });
+
+    function renderConcept() {
+      if (!WordRoots || !WordRoots[currentIndex]) return;
+
+      const concept = WordRoots[currentIndex];
+      const progress = StorageManager.getProgress();
+      const isMastered = progress.masteredRoots.includes(concept.id);
+
+      // 更新进度条
+      const progressPercent = ((currentIndex + 1) / WordRoots.length) * 100;
+      document.getElementById('progressFill').style.width = progressPercent + '%';
+
+      // 更新计数器
+      document.getElementById('conceptCounter').textContent = `概念 ${currentIndex + 1} / ${WordRoots.length}`;
+
+      // 更新内容
+      document.getElementById('conceptTitle').textContent = concept.root;
+      document.getElementById('conceptCategory').textContent = concept.origin;
+      document.getElementById('conceptMeaning').textContent = concept.meaning;
+      document.getElementById('conceptDescription').textContent = concept.description;
+
+      // 更新例子
+      const examplesList = document.getElementById('examplesList');
+      examplesList.innerHTML = '';
+      if (concept.examples && Array.isArray(concept.examples)) {
+        concept.examples.forEach(example => {
+          const li = document.createElement('li');
+          li.className = 'example-item';
+          li.innerHTML = `
+            <div class="example-word">${escapeHtml(example.word)}</div>
+            <div class="example-meaning"><strong>含义：</strong> ${escapeHtml(example.meaning)}</div>
+            <div class="example-breakdown"><strong>拆解：</strong> ${escapeHtml(example.breakdown)}</div>
+            <div class="example-explanation">${escapeHtml(example.explanation)}</div>
+          `;
+          examplesList.appendChild(li);
+        });
+      }
+
+      // 显示已掌握状态
+      const masteredIndicator = document.getElementById('masteredIndicator');
+      if (isMastered) {
+        masteredIndicator.style.display = 'flex';
+        document.getElementById('masteredBtn').textContent = '✓ 已掌握此概念';
+        document.getElementById('masteredBtn').classList.add('disabled');
+        document.getElementById('masteredBtn').disabled = true;
+      } else {
+        masteredIndicator.style.display = 'none';
+        document.getElementById('masteredBtn').textContent = '✓ 标记为已掌握';
+        document.getElementById('masteredBtn').classList.remove('disabled');
+        document.getElementById('masteredBtn').disabled = false;
+      }
+
+      // 更新导航按钮
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      document.getElementById('nextBtn').disabled = currentIndex === WordRoots.length - 1;
+
+      // 保存当前位置
+      sessionStorage.setItem('currentLearnIndex', currentIndex);
+    }
+
+    function setupEventListeners() {
+      document.getElementById('masteredBtn').addEventListener('click', function() {
+        const concept = WordRoots[currentIndex];
+        StorageManager.markAsMastered(concept.id);
+        renderConcept();
+      });
+    }
+
+    function goToNext() {
+      if (currentIndex < WordRoots.length - 1) {
+        currentIndex++;
+        renderConcept();
+      }
+    }
+
+    function goToPrevious() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderConcept();
+      }
+    }
+
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // 键盘快捷键
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft') goToPrevious();
+      if (e.key === 'ArrowRight') goToNext();
+    });
+  </script>
+</body>
+</html>

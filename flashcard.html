@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闪卡 - 半导体封测工艺学习工坊</title>
+  
+  <meta name="description" content="使用3D闪卡模式快速复习半导体封测工艺概念。支持触摸翻转和键盘快捷键。">
+  <meta name="robots" content="index, follow">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/minimal.css">
+  <style>
+    .flashcard-container {
+      max-width: 800px;
+      margin: var(--space-xl) auto;
+      padding: 0 var(--space-md);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-lg);
+      padding: var(--space-md);
+      background: var(--color-bg-secondary);
+      border-radius: 8px;
+    }
+
+    .progress-stats {
+      font-size: 0.875rem;
+      color: #64748B;
+      font-weight: 500;
+    }
+
+    .progress-stats strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    /* 3D 闪卡样式 */
+    .flashcard-wrapper {
+      perspective: 1000px;
+      height: 500px;
+      margin-bottom: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 12px;
+      padding: var(--space-lg);
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 10px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, #FBBF24, #FCD34D);
+      color: var(--color-text);
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      color: white;
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-front-term {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      opacity: 0.8;
+      margin-bottom: var(--space-md);
+      font-weight: 600;
+    }
+
+    .flashcard-front-title {
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: var(--space-md);
+    }
+
+    .flashcard-front-origin {
+      font-size: 1rem;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    .flashcard-back-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      opacity: 0.6;
+      margin-bottom: var(--space-md);
+      font-weight: 600;
+    }
+
+    .flashcard-back-content {
+      font-size: 1.5rem;
+      line-height: 1.6;
+      font-weight: 500;
+      max-height: 350px;
+      overflow-y: auto;
+    }
+
+    .tap-hint {
+      font-size: 0.875rem;
+      margin-top: var(--space-md);
+      opacity: 0.7;
+      font-style: italic;
+    }
+
+    /* 导航栏 */
+    .flashcard-navigation {
+      display: flex;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: var(--space-md) var(--space-lg);
+      border: 2px solid #E2E8F0;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: #FBBF24;
+      background: #FFF8E7;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      margin-bottom: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid #E2E8F0;
+      background: white;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active {
+      background: #FBBF24;
+      border-color: #FBBF24;
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .filter-btn:hover {
+      border-color: #FBBF24;
+    }
+
+    .instructions {
+      background: var(--color-bg-secondary);
+      border-left: 4px solid #FBBF24;
+      padding: var(--space-md);
+      border-radius: 8px;
+      margin-bottom: var(--space-lg);
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    @media (max-width: 768px) {
+      .flashcard-wrapper {
+        height: 400px;
+      }
+
+      .flashcard-front-title {
+        font-size: 2rem;
+      }
+
+      .flashcard-back-content {
+        font-size: 1.125rem;
+      }
+
+      .flashcard-face {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .flashcard-wrapper {
+        height: 350px;
+      }
+
+      .flashcard-front-title {
+        font-size: 1.5rem;
+      }
+
+      .flashcard-back-content {
+        font-size: 1rem;
+      }
+
+      .filter-buttons {
+        gap: 4px;
+      }
+
+      .filter-btn {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">🔧 封测工艺</a>
+        <nav>
+          <a href="learn.html">学习</a>
+          <a href="flashcard.html" class="active">闪卡</a>
+          <a href="roots.html">索引</a>
+          <a href="progress.html">进度</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container flashcard-container">
+      <h1 style="text-align: center; margin-bottom: var(--space-lg);">3D 闪卡复习</h1>
+
+      <!-- 使用说明 -->
+      <div class="instructions">
+        <strong>💡 使用提示：</strong> 点击卡片翻转 | 空格键翻转 | 左右箭头键导航 | 空格+方向键快速切换
+      </div>
+
+      <!-- 进度信息 -->
+      <div class="progress-info">
+        <div class="progress-stats">
+          <span id="current">1</span> / <span id="total">30</span> • 
+          已掌握: <strong id="masteredCount">0</strong>
+        </div>
+        <button class="filter-btn" id="showAllBtn" onclick="setFilter('all')">全部</button>
+        <button class="filter-btn" id="showUnmasteredBtn" onclick="setFilter('unmastered')">未掌握</button>
+      </div>
+
+      <!-- 3D 闪卡 -->
+      <div class="flashcard-wrapper" id="flashcardWrapper" onclick="toggleFlip()">
+        <div class="flashcard" id="flashcard">
+          <div class="flashcard-face flashcard-front">
+            <div class="flashcard-front-term" id="conceptCounter"></div>
+            <div class="flashcard-front-title" id="conceptTitle">加载中...</div>
+            <div class="flashcard-front-origin" id="conceptCategory"></div>
+            <div class="tap-hint">点击翻转 ▲ 查看定义</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="flashcard-back-label">定义</div>
+            <div class="flashcard-back-content" id="conceptMeaning"></div>
+            <div class="tap-hint">点击翻转 ▼ 继续</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 导航按钮 -->
+      <div class="flashcard-navigation">
+        <button class="nav-btn" id="prevBtn" onclick="goToPrevious()">← 上一个</button>
+        <button class="nav-btn" id="randomBtn" onclick="goToRandom()">🔀 随机</button>
+        <button class="nav-btn" id="nextBtn" onclick="goToNext()">下一个 →</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>© 2024 企业内训系统 • 半导体封测工艺学习工坊</p>
+    </div>
+  </footer>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    let currentIndex = 0;
+    let displayedConcepts = [];
+    let currentFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initFlashcard();
+      updateDisplay();
+    });
+
+    function initFlashcard() {
+      const saved = sessionStorage.getItem('currentFlashcardIndex');
+      currentIndex = saved ? parseInt(saved) : 0;
+      updateDisplayedConcepts();
+    }
+
+    function updateDisplayedConcepts() {
+      const progress = StorageManager.getProgress();
+      
+      if (currentFilter === 'all') {
+        displayedConcepts = WordRoots;
+      } else if (currentFilter === 'unmastered') {
+        displayedConcepts = WordRoots.filter(concept => 
+          !progress.masteredRoots.includes(concept.id)
+        );
+      }
+
+      if (currentIndex >= displayedConcepts.length) {
+        currentIndex = 0;
+      }
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      const concept = displayedConcepts[currentIndex];
+      if (!concept) return;
+
+      const progress = StorageManager.getProgress();
+      const isMastered = progress.masteredRoots.includes(concept.id);
+
+      // 更新计数
+      document.getElementById('conceptCounter').textContent = `概念 ${currentIndex + 1} / ${displayedConcepts.length}`;
+      document.getElementById('current').textContent = currentIndex + 1;
+      document.getElementById('total').textContent = displayedConcepts.length;
+      document.getElementById('masteredCount').textContent = progress.mastered;
+
+      // 更新内容
+      document.getElementById('conceptTitle').textContent = concept.root;
+      document.getElementById('conceptCategory').textContent = concept.origin;
+      document.getElementById('conceptMeaning').textContent = concept.meaning;
+
+      // 重置翻转状态
+      document.getElementById('flashcard').classList.remove('flipped');
+
+      // 更新按钮状态
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      document.getElementById('nextBtn').disabled = currentIndex === displayedConcepts.length - 1;
+
+      // 保存位置
+      sessionStorage.setItem('currentFlashcardIndex', currentIndex);
+    }
+
+    function toggleFlip() {
+      document.getElementById('flashcard').classList.toggle('flipped');
+    }
+
+    function goToNext() {
+      if (currentIndex < displayedConcepts.length - 1) {
+        currentIndex++;
+        updateDisplay();
+      }
+    }
+
+    function goToPrevious() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateDisplay();
+      }
+    }
+
+    function goToRandom() {
+      currentIndex = Math.floor(Math.random() * displayedConcepts.length);
+      updateDisplay();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      currentIndex = 0;
+      
+      // 更新按钮状态
+      document.getElementById('showAllBtn').classList.remove('active');
+      document.getElementById('showUnmasteredBtn').classList.remove('active');
+      
+      if (filter === 'all') {
+        document.getElementById('showAllBtn').classList.add('active');
+      } else {
+        document.getElementById('showUnmasteredBtn').classList.add('active');
+      }
+      
+      updateDisplayedConcepts();
+    }
+
+    // 初始化过滤按钮
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('showAllBtn').classList.add('active');
+    });
+
+    // 键盘快捷键
+    document.addEventListener('keydown', function(e) {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        toggleFlip();
+      }
+      if (e.key === 'ArrowLeft') goToPrevious();
+      if (e.key === 'ArrowRight') goToNext();
+    });
+  </script>
+</body>
+</html>

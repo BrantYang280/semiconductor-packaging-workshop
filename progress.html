@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>进度 - 半导体封测工艺学习工坊</title>
+  
+  <meta name="description" content="查看你的学习进度、掌握的概念和学习统计。">
+  <meta name="robots" content="index, follow">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/minimal.css">
+  <style>
+    .progress-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--space-xl) 0;
+    }
+
+    .progress-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .progress-card {
+      background: linear-gradient(135deg, #FBBF24, #FCD34D);
+      border-radius: 12px;
+      padding: var(--space-lg);
+      color: var(--color-text);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .progress-card.secondary {
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      color: white;
+    }
+
+    .progress-card-label {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.9;
+      margin-bottom: var(--space-sm);
+      font-weight: 600;
+    }
+
+    .progress-card-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+
+    .progress-card-detail {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    /* 进度条 */
+    .progress-section {
+      background: var(--color-bg-secondary);
+      border-radius: 12px;
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+      border-left: 4px solid #FBBF24;
+    }
+
+    .progress-section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: var(--space-md);
+    }
+
+    .progress-bar-container {
+      margin-bottom: var(--space-lg);
+    }
+
+    .progress-bar-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: var(--space-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .progress-bar {
+      background: white;
+      border: 1px solid #E2E8F0;
+      height: 24px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FBBF24, #FCD34D);
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      color: var(--color-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* 习惯追踪 */
+    .habit-calendar {
+      background: white;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .calendar-header {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+      color: var(--color-text);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: var(--space-md);
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-bg-secondary);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      color: #94A3B8;
+      border: 1px solid #E2E8F0;
+    }
+
+    .calendar-day.today {
+      background: #FFF8E7;
+      border-color: #FBBF24;
+      color: #FBBF24;
+      font-weight: 600;
+    }
+
+    .calendar-day.active {
+      background: #FBBF24;
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    /* 已掌握列表 */
+    .mastered-list {
+      background: white;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .mastered-list-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .mastered-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .mastered-item {
+      background: var(--color-bg-secondary);
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mastered-item:hover {
+      border-color: #FBBF24;
+      background: #FFF8E7;
+    }
+
+    .mastered-item-title {
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 4px;
+    }
+
+    .mastered-item-category {
+      font-size: 0.8rem;
+      color: #94A3B8;
+    }
+
+    .mastered-item-badge {
+      display: inline-block;
+      margin-top: var(--space-sm);
+      background: #10B981;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-lg);
+      color: #94A3B8;
+    }
+
+    .empty-state-icon {
+      font-size: 2rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .btn-reset {
+      padding: var(--space-md) var(--space-lg);
+      background: white;
+      border: 2px solid #EF4444;
+      color: #EF4444;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      background: #FEE2E2;
+    }
+
+    @media (max-width: 768px) {
+      .progress-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mastered-items {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-grid {
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .progress-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .progress-card-value {
+        font-size: 2rem;
+      }
+
+      .mastered-items {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">🔧 封测工艺</a>
+        <nav>
+          <a href="learn.html">学习</a>
+          <a href="flashcard.html">闪卡</a>
+          <a href="roots.html">索引</a>
+          <a href="progress.html" class="active">进度</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container progress-container">
+      <h1 style="margin-bottom: var(--space-lg);">📊 学习进度</h1>
+
+      <!-- 统计卡片 -->
+      <div class="progress-cards">
+        <div class="progress-card">
+          <div class="progress-card-label">已掌握</div>
+          <div class="progress-card-value" id="masteredValue">0</div>
+          <div class="progress-card-detail">个概念成功掌握</div>
+        </div>
+        <div class="progress-card">
+          <div class="progress-card-label">完成度</div>
+          <div class="progress-card-value" id="completionValue">0%</div>
+          <div class="progress-card-detail">学习进度</div>
+        </div>
+        <div class="progress-card secondary">
+          <div class="progress-card-label">学习次数</div>
+          <div class="progress-card-value" id="studyCount">0</div>
+          <div class="progress-card-detail">总计学习</div>
+        </div>
+        <div class="progress-card secondary">
+          <div class="progress-card-label">最后学习</div>
+          <div class="progress-card-value" id="lastStudyDate">-</div>
+          <div class="progress-card-detail">距今</div>
+        </div>
+      </div>
+
+      <!-- 进度条 -->
+      <div class="progress-section">
+        <div class="progress-section-title">总体进度</div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-label">
+            <span>学习进度</span>
+            <span><span id="masteredCount">0</span> / <span id="totalCount">30</span></span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" id="progressBarFill" style="width: 0;">
+              <span id="progressPercent" style="display: none;">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已掌握列表 -->
+      <div class="mastered-list">
+        <div class="mastered-list-title">
+          ✓ 已掌握的概念
+        </div>
+        <div class="mastered-items" id="masteredItems">
+          <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <p>还没有掌握任何概念，开始学习吧！</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 待学习列表 -->
+      <div class="mastered-list">
+        <div class="mastered-list-title">
+          📖 待学习的概念
+        </div>
+        <div class="mastered-items" id="unmasteredItems"></div>
+      </div>
+
+      <!-- 操作按钮 -->
+      <div class="action-buttons">
+        <a href="learn.html" class="btn btn-primary">继续学习</a>
+        <button class="btn-reset" onclick="resetProgress()">重置进度</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>© 2024 企业内训系统 • 半导体封测工艺学习工坊</p>
+    </div>
+  </footer>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      updateProgressDisplay();
+    });
+
+    function updateProgressDisplay() {
+      const stats = StorageManager.getStatistics();
+      const progress = StorageManager.getProgress();
+
+      // 更新统计卡片
+      document.getElementById('masteredValue').textContent = stats.mastered;
+      document.getElementById('completionValue').textContent = stats.completionRate + '%';
+      document.getElementById('studyCount').textContent = stats.studyCount;
+      document.getElementById('lastStudyDate').textContent = formatLastStudyDate(stats.lastStudyDate);
+
+      // 更新进度条
+      document.getElementById('masteredCount').textContent = stats.mastered;
+      document.getElementById('totalCount').textContent = stats.total;
+      document.getElementById('progressBarFill').style.width = stats.completionRate + '%';
+      if (stats.completionRate > 10) {
+        document.getElementById('progressPercent').style.display = 'inline';
+        document.getElementById('progressPercent').textContent = stats.completionRate + '%';
+      }
+
+      // 更新已掌握列表
+      updateMasteredList(progress);
+
+      // 更新待学习列表
+      updateUnmasteredList(progress);
+    }
+
+    function updateMasteredList(progress) {
+      const container = document.getElementById('masteredItems');
+      
+      if (progress.masteredRoots.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="empty-state-icon">📚</div>
+            <p>还没有掌握任何概念，开始学习吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      progress.masteredRoots.forEach(rootId => {
+        const concept = WordRoots.find(c => c.id === rootId);
+        if (concept) {
+          const item = document.createElement('div');
+          item.className = 'mastered-item';
+          item.onclick = () => window.location.href = `root-detail.html?id=${rootId}`;
+          item.innerHTML = `
+            <div class="mastered-item-title">${escapeHtml(concept.root)}</div>
+            <div class="mastered-item-category">${escapeHtml(concept.origin)}</div>
+            <div class="mastered-item-badge">✓ 已掌握</div>
+          `;
+          container.appendChild(item);
+        }
+      });
+    }
+
+    function updateUnmasteredList(progress) {
+      const container = document.getElementById('unmasteredItems');
+      const unmastered = WordRoots.filter(c => !progress.masteredRoots.includes(c.id));
+
+      if (unmastered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="empty-state-icon">🎉</div>
+            <p>恭喜！你已经掌握了所有概念！</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      unmastered.forEach(concept => {
+        const item = document.createElement('div');
+        item.className = 'mastered-item';
+        item.style.opacity = '0.6';
+        item.onclick = () => window.location.href = `learn.html?index=${concept.id - 1}`;
+        item.innerHTML = `
+          <div class="mastered-item-title">${escapeHtml(concept.root)}</div>
+          <div class="mastered-item-category">${escapeHtml(concept.origin)}</div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function formatLastStudyDate(dateStr) {
+      if (!dateStr) return '-';
+      
+      const lastDate = new Date(dateStr);
+      const today = new Date();
+      const diff = today - lastDate;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+      if (days === 0) return '今天';
+      if (days === 1) return '昨天';
+      if (days < 7) return `${days}天前`;
+      if (days < 30) return `${Math.floor(days / 7)}周前`;
+      return `${Math.floor(days / 30)}个月前`;
+    }
+
+    function resetProgress() {
+      if (confirm('确定要重置学习进度吗？这个操作无法撤销。')) {
+        StorageManager.resetProgress();
+        updateProgressDisplay();
+      }
+    }
+
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+  </script>
+</body>
+</html>

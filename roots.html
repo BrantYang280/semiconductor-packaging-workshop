@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>索引 - 半导体封测工艺学习工坊</title>
+  
+  <meta name="description" content="所有30个半导体封测工艺概念的完整索引。支持搜索和分类浏览。">
+  <meta name="robots" content="index, follow">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/minimal.css">
+  <style>
+    .roots-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-xl) 0;
+    }
+
+    .search-section {
+      margin-bottom: var(--space-xl);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: var(--space-lg);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: var(--space-md) var(--space-lg);
+      border: 2px solid #E2E8F0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #FBBF24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1);
+    }
+
+    .search-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-lg);
+    }
+
+    .filter-tab {
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid #E2E8F0;
+      background: white;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .filter-tab.active {
+      background: #FBBF24;
+      border-color: #FBBF24;
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .filter-tab:hover {
+      border-color: #FBBF24;
+    }
+
+    .roots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .root-card {
+      background: white;
+      border: 2px solid #E2E8F0;
+      border-radius: 12px;
+      padding: var(--space-lg);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .root-card:hover {
+      border-color: #FBBF24;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.15);
+      transform: translateY(-4px);
+    }
+
+    .root-card.mastered::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-left: 40px solid transparent;
+      border-top: 40px solid #10B981;
+    }
+
+    .root-card.mastered::after {
+      content: '✓';
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .root-category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #FBBF24;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .root-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: var(--space-sm);
+      line-height: 1.3;
+    }
+
+    .root-meaning {
+      font-size: 0.9rem;
+      color: #64748B;
+      line-height: 1.5;
+      margin-bottom: var(--space-md);
+    }
+
+    .root-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: var(--space-md);
+      border-top: 1px solid #E2E8F0;
+      font-size: 0.8rem;
+      color: #94A3B8;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: var(--space-xl);
+      color: #94A3B8;
+    }
+
+    .no-results-icon {
+      font-size: 3rem;
+      margin-bottom: var(--space-md);
+    }
+
+    .stats-bar {
+      background: var(--color-bg-secondary);
+      border-radius: 8px;
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #FBBF24;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: #64748B;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .roots-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: var(--space-md);
+      }
+
+      .filter-tabs {
+        gap: 4px;
+      }
+
+      .filter-tab {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .roots-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-bar {
+        gap: var(--space-sm);
+        padding: var(--space-md);
+      }
+
+      .root-card {
+        padding: var(--space-md);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">🔧 封测工艺</a>
+        <nav>
+          <a href="learn.html">学习</a>
+          <a href="flashcard.html">闪卡</a>
+          <a href="roots.html" class="active">索引</a>
+          <a href="progress.html">进度</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container roots-container">
+      <h1 style="margin-bottom: var(--space-lg);">概念索引</h1>
+
+      <!-- 统计栏 -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-value" id="totalCount">30</div>
+          <div class="stat-label">总计</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="masteredCount">0</div>
+          <div class="stat-label">已掌握</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="remainingCount">30</div>
+          <div class="stat-label">待学习</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="completionRate">0%</div>
+          <div class="stat-label">完成度</div>
+        </div>
+      </div>
+
+      <!-- 搜索和筛选 -->
+      <div class="search-section">
+        <div class="search-box">
+          <input 
+            type="text" 
+            class="search-input" 
+            id="searchInput" 
+            placeholder="搜索概念名称或定义..."
+            onkeyup="filterRoots()"
+          >
+        </div>
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all" onclick="setFilter(event, 'all')">全部 <span id="allCount">(30)</span></button>
+          <button class="filter-tab" data-filter="unmastered" onclick="setFilter(event, 'unmastered')">未掌握 <span id="unmasteredCount">(30)</span></button>
+          <button class="filter-tab" data-filter="mastered" onclick="setFilter(event, 'mastered')">已掌握 <span id="masteredCountTab">(0)</span></button>
+        </div>
+      </div>
+
+      <!-- 概念网格 -->
+      <div class="roots-grid" id="rootsGrid"></div>
+
+      <!-- 无搜索结果 -->
+      <div class="no-results" id="noResults" style="display: none;">
+        <div class="no-results-icon">🔍</div>
+        <p>未找到匹配的概念</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>© 2024 企业内训系统 • 半导体封测工艺学习工坊</p>
+    </div>
+  </footer>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    let filteredRoots = [];
+    let currentFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderRoots();
+      updateStats();
+    });
+
+    function renderRoots() {
+      const searchText = document.getElementById('searchInput').value.toLowerCase();
+      const progress = StorageManager.getProgress();
+      
+      // 筛选根据搜索条件
+      let results = WordRoots.filter(concept => {
+        const matchesSearch = concept.root.toLowerCase().includes(searchText) ||
+                              concept.meaning.toLowerCase().includes(searchText) ||
+                              concept.origin.toLowerCase().includes(searchText);
+        
+        if (currentFilter === 'all') return matchesSearch;
+        if (currentFilter === 'mastered') return matchesSearch && progress.masteredRoots.includes(concept.id);
+        if (currentFilter === 'unmastered') return matchesSearch && !progress.masteredRoots.includes(concept.id);
+        
+        return matchesSearch;
+      });
+
+      filteredRoots = results;
+      const grid = document.getElementById('rootsGrid');
+      grid.innerHTML = '';
+
+      if (results.length === 0) {
+        document.getElementById('noResults').style.display = 'block';
+        return;
+      } else {
+        document.getElementById('noResults').style.display = 'none';
+      }
+
+      results.forEach((concept, index) => {
+        const isMastered = progress.masteredRoots.includes(concept.id);
+        const card = document.createElement('div');
+        card.className = `root-card ${isMastered ? 'mastered' : ''}`;
+        card.onclick = function() {
+          window.location.href = `root-detail.html?id=${concept.id}`;
+        };
+        
+        card.innerHTML = `
+          <div class="root-category">${escapeHtml(concept.origin)}</div>
+          <div class="root-title">${escapeHtml(concept.root)}</div>
+          <div class="root-meaning">${escapeHtml(concept.meaning)}</div>
+          <div class="root-footer">
+            <span>${isMastered ? '✓ 已掌握' : '📖 学习中'}</span>
+            <span>${concept.examples.length} 例</span>
+          </div>
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
+
+    function filterRoots() {
+      renderRoots();
+      updateCounts();
+    }
+
+    function setFilter(event, filter) {
+      // 更新按钮状态
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      event.target.closest('.filter-tab').classList.add('active');
+      
+      currentFilter = filter;
+      renderRoots();
+      updateCounts();
+    }
+
+    function updateStats() {
+      const progress = StorageManager.getProgress();
+      document.getElementById('masteredCount').textContent = progress.mastered;
+      document.getElementById('remainingCount').textContent = progress.total - progress.mastered;
+      document.getElementById('completionRate').textContent = progress.completionRate + '%';
+      updateCounts();
+    }
+
+    function updateCounts() {
+      const progress = StorageManager.getProgress();
+      const searchText = document.getElementById('searchInput').value.toLowerCase();
+      
+      const allMatching = WordRoots.filter(c => 
+        c.root.toLowerCase().includes(searchText) ||
+        c.meaning.toLowerCase().includes(searchText) ||
+        c.origin.toLowerCase().includes(searchText)
+      );
+      
+      const masteredMatching = allMatching.filter(c => progress.masteredRoots.includes(c.id));
+      const unmasteredMatching = allMatching.filter(c => !progress.masteredRoots.includes(c.id));
+      
+      document.getElementById('allCount').textContent = `(${allMatching.length})`;
+      document.getElementById('masteredCountTab').textContent = `(${masteredMatching.length})`;
+      document.getElementById('unmasteredCount').textContent = `(${unmasteredMatching.length})`;
+    }
+
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+  </script>
+</body>
+</html>
